@@ -117,6 +117,11 @@ func (m *Encrypt0) IV() ([]byte, error) {
 // IsDetached reports whether ciphertext is detached.
 func (m *Encrypt0) IsDetached() bool { return m.Ciphertext == nil }
 
+// ToBeEncrypted encodes Enc_structure for this COSE_Encrypt0 message.
+func (m *Encrypt0) ToBeEncrypted(externalAAD []byte) ([]byte, error) {
+	return EncStructure(Encrypt0Context, m.ProtectedHeaderBytes, externalAAD)
+}
+
 // Encrypt0Payload encrypts plaintext into a COSE_Encrypt0 message.
 func Encrypt0Payload(plaintext []byte, key *Key, opts EncryptOptions) (*Encrypt0, error) {
 	alg, err := requireContentEncryption(key)
@@ -330,6 +335,11 @@ func (m *Encrypt) IV() ([]byte, error) {
 
 // IsDetached reports whether ciphertext is detached.
 func (m *Encrypt) IsDetached() bool { return m.Ciphertext == nil }
+
+// ToBeEncrypted encodes Enc_structure for this COSE_Encrypt message.
+func (m *Encrypt) ToBeEncrypted(externalAAD []byte) ([]byte, error) {
+	return EncStructure(EncryptContext, m.ProtectedHeaderBytes, externalAAD)
+}
 
 // EncryptPayload encrypts plaintext into a COSE_Encrypt message for recipients.
 func EncryptPayload(plaintext []byte, contentKey *Key, recipients []*Recipient, opts EncryptOptions) (*Encrypt, error) {

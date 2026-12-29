@@ -93,6 +93,15 @@ func SignToBeSignedBytes(bodyProtected, sigProtected, payload, externalAAD []byt
 	return encodePreserve(v)
 }
 
+// ToBeSigned encodes the 5-element Sig_structure for one signature of this COSE_Sign message.
+func (m *Sign) ToBeSigned(sig *Signature, externalAAD, detachedPayload []byte) ([]byte, error) {
+	payload, reason := resolvePayload(m.Payload, detachedPayload, "this COSE_Sign message")
+	if reason != "" {
+		return nil, newError(reason)
+	}
+	return SignToBeSignedBytes(m.ProtectedHeaderBytes, sig.ProtectedHeaderBytes, payload, externalAAD)
+}
+
 // SignMulti signs payload with a first signer, returning a COSE_Sign message.
 func SignMulti(payload []byte, key *Key, opts ...SignOptions) (*Sign, error) {
 	return signMultiCertified(payload, key, nil, opts...)
@@ -275,6 +284,9 @@ func (m *Sign) VerifyWithCertificateChain(sig *Signature, trustAnchors []*X509Ce
 
 func (m *Sign) checkPairs(keys []*Key, o VerifyOptions) error {
 	maxPairs := o.maxPairs()
+	if maxPairs < 0 {
+		return newError("The number of signature and key pairs exceeds MaxVerificationPairs!")
+	}
 	if len(m.Signatures) > 0 && len(keys) > maxPairs/len(m.Signatures) {
 		return newError("The number of signature and key pairs exceeds MaxVerificationPairs!")
 	}

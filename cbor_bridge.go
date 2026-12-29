@@ -187,6 +187,12 @@ func IsCanonicalPayload(payload []byte) bool {
 	return bytes.Equal(canonical, payload)
 }
 
+// DecodeLenient decodes wire CBOR for COSE messages (accepting non-sorted maps,
+// non-preferred widths, and indefinite-length items) while enforcing ParseLimits.
+func DecodeLenient(input []byte, limits ...ParseLimits) (mcbor.Value, error) {
+	return decodeLenient(input, resolveLimits(limits...))
+}
+
 // decodeLenient decodes wire CBOR for COSE messages (accepting non-sorted maps,
 // non-preferred integer/float widths, and indefinite-length items) while strictly
 // enforcing ParseLimits and UTF-8 / structural well-formedness.

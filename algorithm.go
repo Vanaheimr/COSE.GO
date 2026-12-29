@@ -486,6 +486,22 @@ func resolveCurve(alg Algorithm, keyCurve *Curve) (Curve, error) {
 	return *keyCurve, nil
 }
 
+// SignRaw signs a raw message directly with alg and key (without COSE Sig_structure framing).
+func SignRaw(alg Algorithm, key *Key, message, salt []byte) ([]byte, error) {
+	if key == nil {
+		return nil, newError("Signing key must not be nil!")
+	}
+	return signWithKey(alg, key, message, salt)
+}
+
+// VerifyRaw verifies a raw signature directly with alg and key (without COSE Sig_structure framing).
+func VerifyRaw(alg Algorithm, key *Key, message, signature []byte) (bool, error) {
+	if key == nil {
+		return false, newError("Verification key must not be nil!")
+	}
+	return verifyWithKey(alg, key, message, signature)
+}
+
 func signWithKey(alg Algorithm, key *Key, toBeSigned []byte, salt []byte) ([]byte, error) {
 	if err := key.validateFor(alg, true); err != nil {
 		return nil, err

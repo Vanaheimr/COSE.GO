@@ -27,10 +27,8 @@ const (
 // RFC 10073 §4.1 domain separator prefix for CompositeAlgorithmSignatures2025.
 var compositePrefix = []byte("CompositeAlgorithmSignatures2025")
 
-// DER encoding of OID 1.3.6.1.5.5.7.6.39 (id-MLDSA44-Ed25519-SHA512, RFC 10073 §7).
-var compositeLabelMLDSA44Ed25519 = []byte{
-	0x06, 0x0b, 0x60, 0x86, 0x48, 0x01, 0x86, 0xfa, 0x6b, 0x50, 0x07, 0x06, 0x27,
-}
+// RFC 10073 §7 domain label for MLDSA44-Ed25519-SHA512.
+var compositeLabelMLDSA44Ed25519 = []byte("COMPSIG-MLDSA44-Ed25519-SHA512")
 
 func mldsaPublicKeyFor(alg Algorithm, seed []byte) ([]byte, error) {
 	if len(seed) != mldsaSeedSize {

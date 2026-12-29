@@ -285,6 +285,34 @@ func EncodeKDFContext(parts KDFContextParts) ([]byte, error) {
 	return encodePreserve(v)
 }
 
+// ECDHSharedSecret computes the raw ECDH shared secret between a private key
+// and peer public key on the same EC2, X25519, or X448 curve.
+func ECDHSharedSecret(privKey, pubKey *Key) ([]byte, error) {
+	if privKey == nil || pubKey == nil {
+		return nil, newError("ECDH keys must not be nil!")
+	}
+	curve, err := requireAgreementCurve(privKey, "The private key")
+	if err != nil {
+		return nil, err
+	}
+	pubCurve, err := requireAgreementCurve(pubKey, "The public key")
+	if err != nil {
+		return nil, err
+	}
+	if pubCurve != curve {
+		return nil, newErrorf("The two keys are on different curves ('%s' and '%s')!", curve.Name(), pubCurve.Name())
+	}
+	privBytes, err := privKey.privateKeyBytes()
+	if err != nil {
+		return nil, err
+	}
+	pubBytes, err := pubKey.publicKeyBytes()
+	if err != nil {
+		return nil, err
+	}
+	return ecdhSharedSecret(curve, privBytes, pubBytes)
+}
+
 func ecdhSharedSecret(curve Curve, privBytes, pubBytes []byte) ([]byte, error) {
 	if curve.KeyType() == KeyTypeEC2 {
 		return ec2ECDHSecret(curve, privBytes, pubBytes)

@@ -23,3 +23,7 @@
 //   - AES-128/192/256-GCM and ChaCha20/Poly1305
 //   - Direct, AES-KW (128/192/256), and ECDH-ES + HKDF / AES-KW across all 10 ECDH curves
 package cose
+
+// Version is the semantic version of github.com/Vanaheimr/COSE.GO.
+const Version = "0.1.0"
+

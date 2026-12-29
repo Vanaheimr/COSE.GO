@@ -946,6 +946,16 @@ func (k *Key) ec2UncompressedPublic() ([]byte, error) {
 	return out, nil
 }
 
+// PublicKeyBytes returns the raw public key bytes (uncompressed EC2 point, OKP x, or AKP pub).
+func (k *Key) PublicKeyBytes() ([]byte, error) {
+	return k.publicKeyBytes()
+}
+
+// PrivateKeyBytes returns the raw private key bytes (EC2/OKP d, AKP priv, or Symmetric k).
+func (k *Key) PrivateKeyBytes() ([]byte, error) {
+	return k.privateKeyBytes()
+}
+
 func (k *Key) publicKeyBytes() ([]byte, error) {
 	switch k.KeyType {
 	case KeyTypeEC2:

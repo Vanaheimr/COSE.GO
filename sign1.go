@@ -39,12 +39,12 @@ type VerifyOptions struct {
 	DetachedPayload      []byte
 	ExpectedAlgorithm    *Algorithm
 	AlsoUnderstood       []mcbor.Value
-	MaxVerificationPairs int
+	MaxVerificationPairs *int
 }
 
 func (o VerifyOptions) maxPairs() int {
-	if o.MaxVerificationPairs > 0 {
-		return o.MaxVerificationPairs
+	if o.MaxVerificationPairs != nil {
+		return *o.MaxVerificationPairs
 	}
 	return 4096
 }
@@ -375,6 +375,15 @@ func RFC8152CounterSignatureToBeSignedBytes(bodyProtected, countersigProtected, 
 		mcbor.BytesValue(payload),
 	})
 	return encodePreserve(v)
+}
+
+// ToBeCountersigned encodes the RFC 9338 Countersign_structure for one v2 countersignature.
+func (m *Sign1) ToBeCountersigned(cs *Signature, externalAAD, detachedPayload []byte) ([]byte, error) {
+	payload, reason := resolvePayload(m.Payload, detachedPayload, "this COSE_Sign1 message")
+	if reason != "" {
+		return nil, newError(reason)
+	}
+	return CounterSignatureV2ToBeSignedBytes(m.ProtectedHeaderBytes, cs.ProtectedHeaderBytes, payload, m.Signature, externalAAD)
 }
 
 // AddCountersignature returns a copy of this Sign1 with one more RFC 9338 v2 countersignature (label 11).
