@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Leave empty. Set by the macos job, the commit to build on macOS only.
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ inputs.macos && format('macos-{0}', inputs.macos) || github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    # macOS is not part of a normal run. The macos job starts it as a run of its
+    # own, with the commit in inputs.macos.
+    name: Go ${{ matrix.go }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include: >-
+          ${{ fromJSON(inputs.macos
+          && '[{ "os": "macos-latest",   "go": "1.26" }]'
+          || '[{ "os": "ubuntu-latest",  "go": "1.26" },
+               { "os": "windows-latest", "go": "1.26" }]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.macos }}
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.go }}
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race -v ./...
+
+  macos:
+    if: ${{ !inputs.macos }}
+    permissions:
+      actions: write
+    uses: ./.github/workflows/macos-if-available.yml
+    with:
+      workflow: ci.yml
