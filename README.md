@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/Vanaheimr/COSE.GO/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanaheimr/COSE.GO/actions/workflows/ci.yml)
 [![Nightly](https://github.com/Vanaheimr/COSE.GO/actions/workflows/nightly.yml/badge.svg)](https://github.com/Vanaheimr/COSE.GO/actions/workflows/nightly.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/Vanaheimr/COSE.GO.svg)](https://pkg.go.dev/github.com/Vanaheimr/COSE.GO)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Conformance CI](https://github.com/Vanaheimr/MCBORConformanceTests/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanaheimr/MCBORConformanceTests/actions/workflows/ci.yml)
+[![Cross-signing](https://img.shields.io/github/actions/workflow/status/Vanaheimr/MCBORConformanceTests/ci.yml?branch=master&label=cross-signing)](https://github.com/Vanaheimr/MCBORConformanceTests/actions/workflows/ci.yml)
 
 Go implementation of **CBOR Object Signing and Encryption (COSE)** on top of
 [Vanaheimr MetrologicalCBOR.GO](https://github.com/Vanaheimr/MetrologicalCBOR.GO),
